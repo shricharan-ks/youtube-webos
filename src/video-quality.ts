@@ -35,12 +35,15 @@ function setPlaybackQuality(this: PlayerManager, _: unknown) {
   this.removeEventListener('playbackStart', setPlaybackQuality);
 
   const prevQuality = this.player.getPlaybackQualityLabel();
-  this.player.setPlaybackQualityRange('highres', 'highres');
 
+  // Setting the range makes the player rebuild its media source, which
+  // visibly reloads the video. Skip it if we're already at max quality.
   if (prevQuality === getMaxQualityLabel(this.player)) {
     notifyPlaybackQuality.call(this);
     return;
   }
+
+  this.player.setPlaybackQualityRange('highres', 'highres');
 
   let timeoutToken: number | undefined;
 
